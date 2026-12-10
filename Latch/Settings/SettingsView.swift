@@ -291,6 +291,8 @@ struct SettingsView: View {
                 HStack {
                     Text("Drives")
                     Spacer()
+                    Button("Show Log") { NSWorkspace.shared.open(DriveKeepAliveService.logURL) }
+                        .controlSize(.small)
                     Button("Refresh") {
                         externalVolumes = DriveKeepAliveService.externalVolumes()
                         checkChosenDrives()

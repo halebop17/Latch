@@ -25,6 +25,7 @@ final class DriveKeepAliveService {
     /// Touches the chosen drives now, then every `AppSettings.driveKeepAliveIntervalMinutes`.
     func start() {
         stop()
+        ioQueue.async { Self.log("started, every \(AppSettings.driveKeepAliveIntervalMinutes) min") }
         touchSelectedVolumes()
         let interval = TimeInterval(AppSettings.driveKeepAliveIntervalMinutes * 60)
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
@@ -35,9 +36,15 @@ final class DriveKeepAliveService {
     }
 
     func stop() {
+        if timer != nil { ioQueue.async { Self.log("stopped") } }
         timer?.invalidate()
         timer = nil
     }
+
+    /// One line per write, with how long it took — a write that takes seconds means the
+    /// drive had already spun down.  Open it with Console or any text editor.
+    static let logURL = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Logs/Latch/DriveKeepAlive.log")
 
     /// Writable, local, non-internal volumes — the candidates shown in Settings.
     static func externalVolumes() -> [Volume] {
@@ -97,12 +104,18 @@ final class DriveKeepAliveService {
 
     private func touchSelectedVolumes() {
         let selected = Set(AppSettings.driveKeepAliveVolumeIDs)
-        guard !selected.isEmpty, !passInFlight else { return }
+        guard !selected.isEmpty else { return }
+        guard !passInFlight else {
+            ioQueue.async { Self.log("skipped: previous write still running") }
+            return
+        }
         passInFlight = true
         ioQueue.async { [weak self] in
             // Unplugged drives simply aren't mounted, so they're skipped.
             for volume in Self.externalVolumes() where selected.contains(volume.id) {
-                Self.touch(volume.url)
+                let start = Date()
+                let result = Self.touch(volume.url)
+                Self.log(String(format: "%@: %@ in %.2fs", volume.name, result, Date().timeIntervalSince(start)))
             }
             DispatchQueue.main.async { self?.passInFlight = false }
         }
@@ -110,16 +123,39 @@ final class DriveKeepAliveService {
 
     /// Write + F_FULLFSYNC + delete.  A plain write may sit in the page cache and never
     /// reach the drive; F_FULLFSYNC forces it to the platters, which resets the drive's idle timer.
-    private static func touch(_ volumeURL: URL) {
-        guard let dir = writableDirectory(on: volumeURL) else { return }
+    /// Returns a short result for the log.
+    private static func touch(_ volumeURL: URL) -> String {
+        guard let dir = writableDirectory(on: volumeURL) else { return "no writable folder" }
         let path = dir.appendingPathComponent(fileName).path
         let fd = open(path, O_CREAT | O_WRONLY | O_TRUNC | O_NOFOLLOW, 0o644)
-        guard fd >= 0 else { return }
+        guard fd >= 0 else { return "open failed (\(String(cString: strerror(errno))))" }
         var stamp = "\(Date().timeIntervalSince1970)\n"
         stamp.withUTF8 { _ = write(fd, $0.baseAddress, $0.count) }
-        _ = fcntl(fd, F_FULLFSYNC)
+        let synced = fcntl(fd, F_FULLFSYNC)
+        let syncError = errno
         close(fd)
         unlink(path)
+        return synced == 0 ? "written" : "flush failed (\(String(cString: strerror(syncError))))"
+    }
+
+    private static let logDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return f
+    }()
+
+    /// Appends a timestamped line to `logURL`.  ioQueue only.  Starts over past 1 MB.
+    private static func log(_ message: String) {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: logURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let size = (try? fm.attributesOfItem(atPath: logURL.path))?[.size] as? Int, size > 1_000_000 {
+            try? fm.removeItem(at: logURL)
+        }
+        if !fm.fileExists(atPath: logURL.path) { fm.createFile(atPath: logURL.path, contents: nil) }
+        guard let handle = try? FileHandle(forWritingTo: logURL) else { return }
+        defer { try? handle.close() }
+        handle.seekToEndOfFile()
+        handle.write(Data("\(logDateFormatter.string(from: Date()))  \(message)\n".utf8))
     }
 
     /// The volume root if writable, else the first writable top-level folder — drives
