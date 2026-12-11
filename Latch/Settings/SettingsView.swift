@@ -46,38 +46,38 @@ struct SettingsView: View {
     @State private var isAddingKeepAwakeVolume = false
     @State private var keepAwakeVolumeError: String?
 
+    struct Tab {
+        let id: String
+        let title: String
+        let symbol: String
+    }
+
+    /// Shown as the window's toolbar by SettingsWindowController, in this order.
+    static let tabs: [Tab] = [
+        Tab(id: "general",     title: "General",    symbol: "gearshape"),
+        Tab(id: "battery",     title: "Battery",    symbol: "battery.75"),
+        Tab(id: "schedule",    title: "Schedule",   symbol: "calendar.badge.clock"),
+        Tab(id: drivesTabTag,  title: "Drives",     symbol: "externaldrive"),
+        Tab(id: "advanced",    title: "Advanced",   symbol: "slider.horizontal.3"),
+        Tab(id: "log",         title: "Log",        symbol: "clock.badge.checkmark"),
+        Tab(id: "urlScheme",   title: "URL Scheme", symbol: "link"),
+        Tab(id: "about",       title: "About",      symbol: "info.circle"),
+    ]
+
     var body: some View {
-        TabView(selection: $selectedTab) {
-            generalTab
-                .tabItem { Label("General", systemImage: "gearshape") }
-                .tag("general")
-
-            batteryTab
-                .tabItem { Label("Battery", systemImage: "battery.75") }
-                .tag("battery")
-
-            CrowScheduleView()
-                .tabItem { Label("Schedule", systemImage: "calendar.badge.clock") }
-                .tag("schedule")
-
-            drivesTab
-                .tabItem { Label("Drives", systemImage: "externaldrive") }
-                .tag(SettingsView.drivesTabTag)
-
-            advancedTab
-                .tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }
-                .tag("advanced")
-
-            SessionLogView()
-                .tabItem { Label("Log", systemImage: "clock.badge.checkmark") }
-                .tag("log")
-
-            urlSchemeTab
-                .tabItem { Label("URL Scheme", systemImage: "link") }
-                .tag("urlScheme")
+        Group {
+            switch selectedTab {
+            case "battery":            batteryTab
+            case "schedule":           CrowScheduleView()
+            case SettingsView.drivesTabTag: drivesTab
+            case "advanced":           advancedTab
+            case "log":                SessionLogView()
+            case "urlScheme":          urlSchemeTab
+            case "about":              aboutTab
+            default:                   generalTab
+            }
         }
-        .frame(width: 460, height: 480)
-        .padding()
+        .frame(width: 600, height: 520)
     }
 
     // MARK: - Tabs
@@ -239,9 +239,10 @@ struct SettingsView: View {
                     set: { AwakeManager.shared.setDriveKeepAlive(enabled: $0) }
                 ))
                 Picker("Write every", selection: $driveKeepAliveInterval) {
-                    Text("15 sec").tag(15)
                     Text("30 sec").tag(30)
-                    Text("1 min").tag(60)
+                    ForEach(1...5, id: \.self) { m in
+                        Text("\(m) min").tag(m * 60)
+                    }
                 }
                 .onChange(of: driveKeepAliveInterval) { _ in
                     AwakeManager.shared.refreshDriveKeepAlive()
@@ -425,6 +426,38 @@ struct SettingsView: View {
 
             Section("Example (Terminal)") {
                 urlRow(label: "Open URL", value: "open \"latch:///activate?minutes=30\"")
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var aboutTab: some View {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? ""
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return Form {
+            Section {
+                VStack(spacing: 4) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 96, height: 96)
+                    Text("Latch")
+                        .font(.title.bold())
+                    Text("Version \(version) (Build \(build))")
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+
+            Section {
+                LabeledContent("Website") {
+                    Link("monokern.app/latch", destination: URL(string: "https://monokern.app/latch")!)
+                }
+                LabeledContent("Check out more apps by Monokern") {
+                    Link("monokern.app", destination: URL(string: "https://monokern.app")!)
+                }
             }
         }
         .formStyle(.grouped)

@@ -22,8 +22,8 @@ targets:
     info:
       path: Latch/Info.plist
       properties:
-        CFBundleVersion: "5"
-        CFBundleShortVersionString: "1.1.3"
+        CFBundleVersion: "6"
+        CFBundleShortVersionString: "1.1.4"
         LSUIElement: true
         NSPrincipalClass: NSApplication
         NSHighResolutionCapable: true
