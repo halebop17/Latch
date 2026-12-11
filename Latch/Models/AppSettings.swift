@@ -24,7 +24,7 @@ struct AppSettings {
         static let hotkeyDisplay                = "com.latch.hotkeyDisplay"
         static let driveKeepAliveEnabled        = "com.latch.driveKeepAliveEnabled"
         static let driveKeepAliveVolumeIDs      = "com.latch.driveKeepAliveVolumeIDs"
-        static let driveKeepAliveInterval       = "com.latch.driveKeepAliveIntervalMinutes"
+        static let driveKeepAliveInterval       = "com.latch.driveKeepAliveIntervalSeconds"
     }
 
     // MARK: - Properties
@@ -144,11 +144,12 @@ struct AppSettings {
         set { UserDefaults.standard.set(newValue, forKey: Keys.driveKeepAliveVolumeIDs) }
     }
 
-    /// Minutes between writes; most external HDDs spin down after 5–10 idle minutes.
-    static var driveKeepAliveIntervalMinutes: Int {
+    /// Seconds between writes.  macOS itself spins external HDDs down after 60–90 idle
+    /// seconds (regardless of `pmset disksleep`), so writes must come more often than that.
+    static var driveKeepAliveIntervalSeconds: Int {
         get {
             let v = UserDefaults.standard.integer(forKey: Keys.driveKeepAliveInterval)
-            return v > 0 ? v : 4
+            return v > 0 ? v : 30
         }
         set { UserDefaults.standard.set(newValue, forKey: Keys.driveKeepAliveInterval) }
     }

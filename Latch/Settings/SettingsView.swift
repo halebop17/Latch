@@ -38,7 +38,7 @@ struct SettingsView: View {
 
     // Drives
     @AppStorage("com.latch.driveKeepAliveEnabled")     private var driveKeepAliveEnabled      = false
-    @AppStorage("com.latch.driveKeepAliveIntervalMinutes") private var driveKeepAliveInterval = 4
+    @AppStorage("com.latch.driveKeepAliveIntervalSeconds") private var driveKeepAliveInterval = 30
     @State private var driveVolumeIDs = Set(AppSettings.driveKeepAliveVolumeIDs)
     @State private var externalVolumes: [DriveKeepAliveService.Volume] = []   // filled in onAppear
     @State private var unwritableDriveIDs: Set<String> = []   // chosen drives Latch can't write to
@@ -239,15 +239,15 @@ struct SettingsView: View {
                     set: { AwakeManager.shared.setDriveKeepAlive(enabled: $0) }
                 ))
                 Picker("Write every", selection: $driveKeepAliveInterval) {
-                    ForEach([1, 2, 3, 4, 5, 8], id: \.self) { m in
-                        Text("\(m) min").tag(m)
-                    }
+                    Text("15 sec").tag(15)
+                    Text("30 sec").tag(30)
+                    Text("1 min").tag(60)
                 }
                 .onChange(of: driveKeepAliveInterval) { _ in
                     AwakeManager.shared.refreshDriveKeepAlive()
                 }
             } footer: {
-                Text("Many external hard drives spin down on their own timer, which makes Finder and Open/Save dialogs stall while they wake. Latch briefly writes and deletes a tiny hidden file on each chosen drive to keep it spinning. You can also toggle this from the menu bar.")
+                Text("macOS spins external hard drives down after about a minute without use, which makes Finder and Open/Save dialogs stall while they wake. Latch briefly writes and deletes a tiny hidden file on each chosen drive to keep it spinning. You can also toggle this from the menu bar.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -22,12 +22,12 @@ final class DriveKeepAliveService {
 
     var isRunning: Bool { timer != nil }
 
-    /// Touches the chosen drives now, then every `AppSettings.driveKeepAliveIntervalMinutes`.
+    /// Touches the chosen drives now, then every `AppSettings.driveKeepAliveIntervalSeconds`.
     func start() {
         stop()
-        ioQueue.async { Self.log("started, every \(AppSettings.driveKeepAliveIntervalMinutes) min") }
+        ioQueue.async { Self.log("started, every \(AppSettings.driveKeepAliveIntervalSeconds) s") }
         touchSelectedVolumes()
-        let interval = TimeInterval(AppSettings.driveKeepAliveIntervalMinutes * 60)
+        let interval = TimeInterval(AppSettings.driveKeepAliveIntervalSeconds)
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             self?.touchSelectedVolumes()
         }
