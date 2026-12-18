@@ -1,11 +1,13 @@
 import SwiftUI
 import AppKit
+import ReportKit
 import ServiceManagement
 
 struct SettingsView: View {
 
     static let selectedTabKey = "com.latch.settingsSelectedTab"
     static let drivesTabTag   = "drives"
+    static let supportTabTag  = "support"
     @AppStorage(SettingsView.selectedTabKey) private var selectedTab = "general"
 
     // General
@@ -61,6 +63,7 @@ struct SettingsView: View {
         Tab(id: "advanced",    title: "Advanced",   symbol: "slider.horizontal.3"),
         Tab(id: "log",         title: "Log",        symbol: "clock.badge.checkmark"),
         Tab(id: "urlScheme",   title: "URL Scheme", symbol: "link"),
+        Tab(id: supportTabTag, title: "Support",    symbol: "questionmark.bubble"),
         Tab(id: "about",       title: "About",      symbol: "info.circle"),
     ]
 
@@ -73,6 +76,7 @@ struct SettingsView: View {
             case "advanced":           advancedTab
             case "log":                SessionLogView()
             case "urlScheme":          urlSchemeTab
+            case SettingsView.supportTabTag: SupportSettingsView()   // manual, changelog and the report form (ReportKit)
             case "about":              aboutTab
             default:                   generalTab
             }

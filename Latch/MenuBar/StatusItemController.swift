@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import ReportKit
 
 /// Manages the NSStatusItem (menu bar icon, click handling, countdown display).
 final class StatusItemController: NSObject {
@@ -169,6 +170,15 @@ final class StatusItemController: NSObject {
         settingsItem.target = self
         menu.addItem(settingsItem)
 
+        // About, the manual on monokern.app and Report a Problem (Settings ▸ Support: straight into Monokern support).
+        for (title, action) in [("About Latch", #selector(showAbout)),
+                                ("Latch Manual", #selector(openManual)),
+                                ("Report a Problem…", #selector(reportProblem))] {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
+
         menu.addItem(.separator())
 
         menu.addItem(NSMenuItem(
@@ -270,6 +280,19 @@ final class StatusItemController: NSObject {
 
     @objc private func openSettings() {
         SettingsWindowController.shared.show()
+    }
+
+    @objc private func showAbout() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(nil)
+    }
+
+    @MainActor @objc private func openManual() {
+        if let url = ReportKit.configuration.manualURL { NSWorkspace.shared.open(url) }
+    }
+
+    @objc private func reportProblem() {
+        SettingsWindowController.shared.show(tab: SettingsView.supportTabTag)
     }
 
     // MARK: - State binding

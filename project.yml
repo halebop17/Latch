@@ -7,6 +7,12 @@ options:
     macOS: "13.0"
   xcodeVersion: "16"
 
+packages:
+  # ReportKit: Settings > Support and Report a Problem, straight into Monokern support.
+  shared-comp:
+    url: https://github.com/halebop17/shared-comp.git
+    from: 1.3.3
+
 targets:
   Latch:
     type: application
@@ -18,6 +24,8 @@ targets:
 
     dependencies:
       - sdk: AppIntents.framework
+      - package: shared-comp
+        product: ReportKit
 
     info:
       path: Latch/Info.plist

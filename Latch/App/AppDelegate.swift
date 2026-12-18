@@ -1,4 +1,5 @@
 import AppKit
+import ReportKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
@@ -6,6 +7,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var statusItemController: StatusItemController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Settings ▸ Support and the menu's Report a Problem go straight into Monokern support (app key "latch").
+        ReportKit.configure(.monokern(appName: "Latch", appKey: "latch", path: "latch"))
+        ReportKit.start()
+
         // Agent app: no Dock icon
         NSApp.setActivationPolicy(.accessory)
 

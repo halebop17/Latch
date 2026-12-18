@@ -28,6 +28,7 @@
 		73858398DDA3A9AAEABAD52A /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D5BAA6488E8D78AFAA136AE /* AppIntents.framework */; };
 		78710A49AC3D3D9E1BB54DCE /* DisplayMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20EFCE0BFB651FBB31413E91 /* DisplayMonitor.swift */; };
 		7EEE54A820E46699AAC3DDF0 /* ActivationDuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3603F4F4EE547ACA2B2144 /* ActivationDuration.swift */; };
+		841155E1BCCD056F9A6D00AB /* ReportKit in Frameworks */ = {isa = PBXBuildFile; productRef = D3AFBE2C9607C74547A538C2 /* ReportKit */; };
 		8736B32632C7B04288AB8B89 /* LatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E6EECFE825CFDE896CC7C2 /* LatchApp.swift */; };
 		99F6FAF96D9FCD845A18C221 /* SessionLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A582D1E2A3C7F91D42DD06B9 /* SessionLogView.swift */; };
 		9EFDE873D59D35407C14D10F /* LatchIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2603EABAF98285AC56154C25 /* LatchIntents.swift */; };
@@ -84,6 +85,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				73858398DDA3A9AAEABAD52A /* AppIntents.framework in Frameworks */,
+				841155E1BCCD056F9A6D00AB /* ReportKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -243,6 +245,7 @@
 			);
 			name = Latch;
 			packageProductDependencies = (
+				D3AFBE2C9607C74547A538C2 /* ReportKit */,
 			);
 			productName = Latch;
 			productReference = B3D47939B64AB714A77BE7B7 /* Latch.app */;
@@ -271,6 +274,9 @@
 			);
 			mainGroup = 06743B4BB484C654D588CA1B;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				92F59A0902257ACA02C4A4EC /* XCRemoteSwiftPackageReference "shared-comp" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 749E19D29B7AED9B39AE8A4E /* Products */;
 			projectDirPath = "";
@@ -531,6 +537,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		92F59A0902257ACA02C4A4EC /* XCRemoteSwiftPackageReference "shared-comp" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/halebop17/shared-comp.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.3.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D3AFBE2C9607C74547A538C2 /* ReportKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 92F59A0902257ACA02C4A4EC /* XCRemoteSwiftPackageReference "shared-comp" */;
+			productName = ReportKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 142ABB4EA93CAF49BB13C6B7 /* Project object */;
 }
